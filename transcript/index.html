@@ -14,9 +14,10 @@
       --border: #dcdfe6;
       --text: #2c3e50;
       --text-muted: #606266;
-      --danger: #e53935;
+      --danger: #dc2626;
       --warning: #f59e0b;
-      --success: #2e7d32;
+      --success: #16a34a;
+      --purple: #7c3aed;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
@@ -26,7 +27,7 @@
       padding: 24px 15px;
     }
     .card {
-      max-width: 940px;
+      max-width: 1000px;
       margin: 0 auto;
       background: var(--card-bg);
       border-radius: 10px;
@@ -64,6 +65,11 @@
       font-size: 13px;
       margin-bottom: 16px;
     }
+    .badge-admin {
+      background-color: #f3e8ff;
+      color: var(--purple);
+      border-color: #e9d5ff;
+    }
 
     .form-group {
       margin-bottom: 16px;
@@ -72,7 +78,7 @@
       gap: 6px;
     }
     label { font-weight: 600; font-size: 14px; }
-    select, input[type="text"], input[type="password"] {
+    select, input[type="text"] {
       padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -82,7 +88,6 @@
     select:focus, input:focus { border-color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-    /* 表格樣式 */
     .record-table {
       width: 100%;
       border-collapse: collapse;
@@ -134,7 +139,6 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn:disabled { background: #ccc; cursor: not-allowed; }
 
-    /* 名額狀態標籤 */
     .quota-box {
       font-size: 13px;
       padding: 9px 14px;
@@ -147,29 +151,28 @@
       align-items: center;
       margin-top: 4px;
     }
-    .quota-full {
-      background: #fee2e2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
+    .quota-full { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
 
-    /* 歷史紀錄查詢區塊樣式 */
-    .history-card {
-      margin-top: 36px;
-      border-top: 2px dashed #e2e8f0;
-      padding-top: 20px;
-    }
-    .history-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .history-card { margin-top: 36px; border-top: 2px dashed #e2e8f0; padding-top: 20px; }
+    .history-title { font-size: 15px; font-weight: bold; color: #1e293b; margin-bottom: 12px; }
     .history-table th { background-color: #f1f5f9; }
-    .history-table td { background-color: #ffffff; }
+
+    /* 管理者控制台面板 */
+    .admin-panel {
+      margin-top: 30px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .admin-panel h3 { margin-top: 0; color: #6b21a8; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .admin-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
+    .admin-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; }
+    
+    /* 人員名冊表格 */
+    .user-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; background: #fff; }
+    .user-table th { background: #f3e8ff; color: #581c87; padding: 8px 10px; border: 1px solid #e9d5ff; text-align: left; }
+    .user-table td { padding: 6px 10px; border: 1px solid #e9d5ff; vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -185,7 +188,7 @@
 
   <!-- 1. Google 登入按鈕 -->
   <div id="loginView" class="login-box">
-    <p>請使用學校 Google 帳號登入系統：</p>
+    <p>本系統僅供學校教職員登入填報，請使用學校 Google 帳號登入：</p>
     <div style="display: flex; justify-content: center;">
       <div id="g_id_onload"
            data-client_id="341910377782-3unva3oggi84vp88uga23horpumjaptt.apps.googleusercontent.com"
@@ -203,7 +206,7 @@
     </div>
   </div>
 
-  <!-- 2. 身分狀態展示 -->
+  <!-- 2. 身分審核攔截 -->
   <div id="statusContainer" class="hidden">
     <div id="studentBlockedCard" class="notice-card card-danger hidden">
       <h3 style="margin-top:0;">🚫 存取受限：偵測到學生帳號</h3>
@@ -213,10 +216,11 @@
 
     <div id="pendingCard" class="notice-card card-pending hidden">
       <h3 style="margin-top:0;">⌛ 權限審核中</h3>
-      <p>您的填報申請已送出，正等待管理者於信箱點選核准。</p>
+      <p>您的填報申請已送出，正等待管理者審核開通。</p>
       <p style="font-size:13px; color:#475569;">核准開通後，重新整理本頁即可直接填報。</p>
     </div>
 
+    <!-- ⭐ 簡化後的教師申請表單 (已刪除申請代碼與身分備註) -->
     <div id="applyCard" class="notice-card card-apply hidden">
       <h3 style="margin-top:0; color:#b45309;">📋 教職員帳號班級綁定申請</h3>
       <p style="font-size:14px; color:#666; margin-bottom:14px;">帳號 (<strong><span id="applyEmailSpan"></span></strong>) 尚未取得授權：</p>
@@ -227,31 +231,21 @@
       </div>
 
       <div class="form-group">
-        <label for="applyTargetClass">請選擇任教班級 (自試算表即時載入，每人限綁定一班)：</label>
+        <label for="applyTargetClass">請選擇任教班級 (每人限綁定一班)：</label>
         <select id="applyTargetClass">
           <option value="">-- 載入全校班級清單中... --</option>
         </select>
       </div>
 
-      <div class="form-group">
-        <label for="applyInviteCode">教職員申請代碼：</label>
-        <input type="password" id="applyInviteCode" placeholder="請輸入通行代碼 (DHIPS-TEACHER)" />
-      </div>
-
-      <div class="form-group">
-        <label for="applyReason">身分備註 (選填)：</label>
-        <input type="text" id="applyReason" placeholder="例如：導師" />
-      </div>
-
-      <button class="btn btn-warning" id="applySubmitBtn" style="width:100%;" onclick="sendTeacherApplication()">送出綁定申請</button>
+      <button class="btn btn-warning" id="applySubmitBtn" style="width:100%; margin-top:10px;" onclick="sendTeacherApplication()">送出綁定申請</button>
     </div>
   </div>
 
-  <!-- 3. 已核准填報作業區 -->
+  <!-- 3. 已核准作業區 -->
   <div id="mainSystem" class="hidden">
-    <div class="auth-badge">
-      <span>✔ 授權已核准</span>
-      <span style="color:#666;">| 專屬班級:</span>
+    <div id="authBadgeBox" class="auth-badge">
+      <span id="authRoleTitle">✔ 授權已核准</span>
+      <span style="color:#666;">| 權限班級:</span>
       <strong id="assignedClassBadge" style="color:#1e40af; font-size:14px;"></strong>
       <span style="color:#666;">| 通行碼:</span>
       <code id="userUuidSpan" style="font-weight:bold;"></code>
@@ -259,27 +253,27 @@
 
     <div class="grid-2">
       <div class="form-group">
-        <label for="classSelect">填報班級 (已綁定鎖定)</label>
+        <label for="classSelect">填報班級</label>
         <select id="classSelect" onchange="onClassSelected()">
           <option value="">-- 載入中 --</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label for="itemSelect">填報項目 (自「設定」表抓取)</label>
+        <label for="itemSelect">填報項目</label>
         <select id="itemSelect" onchange="onItemSelected()" disabled>
           <option value="">-- 請先確認班級 --</option>
         </select>
       </div>
     </div>
 
-    <!-- 即時名額狀況提示列 -->
+    <!-- 即時名額狀況 -->
     <div id="quotaBox" class="quota-box hidden">
       <span id="quotaText"></span>
       <strong id="remainingBadge"></strong>
     </div>
 
-    <!-- 新增填報表單區塊 (額滿時會暫時隱藏，只顯示下方歷史紀錄) -->
+    <!-- 成績填寫表 -->
     <div id="recordSection" class="hidden" style="margin-top: 15px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
         <label style="font-size:15px;">指派獲獎學生與個別成績表現 (排名)</label>
@@ -304,7 +298,7 @@
       </div>
     </div>
 
-    <!-- ⭐ 核心新增：該項目已填報歷史紀錄查詢確認區塊 -->
+    <!-- 該項目已填報歷史紀錄 -->
     <div id="historySection" class="history-card hidden">
       <div class="history-title">
         <span>📋【<span id="historyItemTitle"></span>】目前已寫入試算表之名單確認 (<span id="historyTotalCount">0</span> 人)</span>
@@ -328,18 +322,68 @@
       </div>
     </div>
 
+    <!-- ⭐ 管理者專屬控制台 (僅管理者可見) -->
+    <div id="adminPanel" class="admin-panel hidden">
+      <h3>⚙️ 管理者專用後台控制台</h3>
+      
+      <!-- 控制台工具區 -->
+      <div class="admin-controls">
+        <div class="admin-box">
+          <strong style="color:#b45309; display:block; margin-bottom:6px;">🔄 學期結束申請重置</strong>
+          <p style="font-size:13px; color:#64748b; margin:0 0 10px 0;">將全校教師的班級授權名單清空，讓老師下學期重新登記。</p>
+          <button class="btn btn-warning" style="font-size:13px; width:100%;" onclick="adminResetApplications()">一鍵重置全校教師申請</button>
+        </div>
+
+        <div class="admin-box">
+          <strong style="color:#dc2626; display:block; margin-bottom:6px;">🗑️ 清空成績填報資料</strong>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <select id="adminClearClassSelect" style="flex:1; font-size:13px; padding:6px;">
+              <option value="ALL">🚨 全校所有 24 班 (全部清空)</option>
+            </select>
+          </div>
+          <button class="btn btn-danger" style="font-size:13px; width:100%;" onclick="adminClearClassScores()">清空選定班級之成績資料</button>
+        </div>
+      </div>
+
+      <!-- ⭐ 新增：全校申請人員名冊與權限管理 (在網頁下方直接設定) -->
+      <div style="margin-top:24px; border-top:1px dashed #d8b4fe; padding-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#581c87; font-size:15px;">👥 全校人員名冊與權限設定 (預設為教師)</strong>
+          <button class="btn" style="padding:4px 10px; font-size:12px; background:#e9d5ff; color:#581c87;" onclick="loadAdminUserTable()">重新整理名冊</button>
+        </div>
+        
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">姓名</th>
+              <th style="width: 25%;">帳號 (Email)</th>
+              <th style="width: 14%;">綁定班級</th>
+              <th style="width: 15%;">審核狀態</th>
+              <th style="width: 18%;">管理權限</th>
+              <th style="width: 14%; text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminUserTbody">
+            <tr><td colspan="6" style="text-align:center; color:#94a3b8;">載入名冊中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
   </div>
 </div>
 
 <script>
-  // ⭐ 請填入獨立後端部署網址
-  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyfiNLmE_kg8Lc4v0OLimkdQ5gmu54ym3CXDnuUY4jtH9EgkxJt7Z54-STlhcF7YxIUDQ/exec";
+  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyfiNLmE_kg8Lc4v0OLimkdQ5gmu54ym3CXDnuUY4jtH9EgkxJt7Z54-STlhcF7YxIUDQ/exec"; // 請填入獨立後端部署網址
 
   let currentUser = { email: "", name: "" };
+  let currentAuth = null;
   let currentClassData = null; 
   let currentItemLimit = 0;
   let currentRemaining = 0;
   let currentAwardedIds = [];
+  let fullClassList = []; // 全校班級清單快取
 
   function handleCredentialResponse(response) {
     const payload = decodeJwtResponse(response.credential);
@@ -377,18 +421,35 @@
       const json = await res.json();
       if (json.status !== "success") return alert(json.message);
 
-      const auth = json.auth;
+      currentAuth = json.auth;
       const statusContainer = document.getElementById("statusContainer");
 
-      if (auth.isAuthorized) {
+      if (currentAuth.isAuthorized) {
         statusContainer.classList.add("hidden");
         document.getElementById("mainSystem").classList.remove("hidden");
-        document.getElementById("userUuidSpan").textContent = auth.uuid;
-        document.getElementById("assignedClassBadge").textContent = auth.role === "ADMIN" ? "全校班級 (管理者)" : `${auth.assignedClass} 班`;
-        loadAssignedClasses(auth);
+        document.getElementById("userUuidSpan").textContent = currentAuth.uuid;
+
+        const badgeBox = document.getElementById("authBadgeBox");
+        const roleTitle = document.getElementById("authRoleTitle");
+        const adminPanel = document.getElementById("adminPanel");
+
+        if (currentAuth.role === "ADMIN") {
+          badgeBox.className = "auth-badge badge-admin";
+          roleTitle.textContent = "★ 管理者權限 (可檢視所有班級)";
+          document.getElementById("assignedClassBadge").textContent = "全校 24 班";
+          adminPanel.classList.remove("hidden");
+          loadAdminUserTable(); // ⭐ 管理者載入人員名冊
+        } else {
+          badgeBox.className = "auth-badge";
+          roleTitle.textContent = "✔ 教師權限 (限填任教班級)";
+          document.getElementById("assignedClassBadge").textContent = `${currentAuth.assignedClass} 班`;
+          adminPanel.classList.add("hidden");
+        }
+
+        loadAssignedClasses(currentAuth);
       } else {
         statusContainer.classList.remove("hidden");
-        if (auth.status === "PENDING") {
+        if (currentAuth.status === "PENDING") {
           document.getElementById("pendingCard").classList.remove("hidden");
         } else {
           document.getElementById("applyEmailSpan").textContent = currentUser.email;
@@ -407,30 +468,27 @@
       const res = await fetch(`${GAS_WEB_APP_URL}?action=getAllClassList`);
       const json = await res.json();
       if (json.status === "success") {
+        fullClassList = json.data;
         const sel = document.getElementById("applyTargetClass");
         sel.innerHTML = '<option value="">-- 請選擇班級 --</option>';
-        json.data.forEach(cls => {
+        fullClassList.forEach(cls => {
           const opt = document.createElement("option");
           opt.value = cls;
           opt.textContent = `${cls} 班`;
           sel.appendChild(opt);
         });
       }
-    } catch (e) {
-      console.error("載入申請班級清單失敗");
-    }
+    } catch (e) {}
   }
 
+  // ⭐ 送出申請 (已移除申請代碼與備註)
   async function sendTeacherApplication() {
     const teacherName = document.getElementById("applyTeacherName").value.trim();
     const targetClass = document.getElementById("applyTargetClass").value;
-    const inviteCode = document.getElementById("applyInviteCode").value.trim();
-    const reason = document.getElementById("applyReason").value.trim();
     const btn = document.getElementById("applySubmitBtn");
 
     if (!teacherName) return alert("請輸入教師姓名！");
-    if (!targetClass) return alert("請選擇班級！");
-    if (!inviteCode) return alert("請輸入教職員代碼！");
+    if (!targetClass) return alert("請選擇任教班級！");
 
     btn.disabled = true;
     btn.textContent = "傳送申請中...";
@@ -442,9 +500,7 @@
           action: "applyPermission",
           userEmail: currentUser.email,
           userName: teacherName,
-          targetClass: targetClass,
-          inviteCode: inviteCode,
-          reason: reason
+          targetClass: targetClass
         })
       });
       const json = await res.json();
@@ -469,22 +525,34 @@
       const json = await res.json();
       if (json.status === "success") {
         const sel = document.getElementById("classSelect");
+        const adminClearSel = document.getElementById("adminClearClassSelect");
         sel.innerHTML = "";
+
+        if (auth.role === "ADMIN") {
+          adminClearSel.innerHTML = '<option value="ALL">🚨 全校所有 24 班 (全部清空)</option>';
+        }
+
         json.data.forEach(cls => {
           const opt = document.createElement("option");
           opt.value = cls;
           opt.textContent = `${cls} 班`;
           sel.appendChild(opt);
+
+          if (auth.role === "ADMIN") {
+            const adminOpt = document.createElement("option");
+            adminOpt.value = cls;
+            adminOpt.textContent = `${cls} 班`;
+            adminClearSel.appendChild(adminOpt);
+          }
         });
 
         if (json.role === "TEACHER") {
           sel.value = auth.assignedClass;
           sel.disabled = true;
-          onClassSelected();
         } else {
           sel.disabled = false;
-          onClassSelected();
         }
+        onClassSelected();
       }
     } catch (e) {
       alert("載入班級失敗！");
@@ -531,7 +599,6 @@
 
       itemSelect.disabled = false;
 
-      // 如果有指定還原原本選取的項目（送出後重新整理）
       if (keepSelectedItemId) {
         itemSelect.value = keepSelectedItemId;
         onItemSelected();
@@ -542,7 +609,6 @@
     }
   }
 
-  // ⭐ 選擇項目時：除了計算名額，同時刷新渲染下方的歷史已寫入清單
   function onItemSelected() {
     const itemSelect = document.getElementById("itemSelect");
     const itemName = itemSelect.value;
@@ -562,7 +628,6 @@
     const selectedOpt = itemSelect.options[itemSelect.selectedIndex];
     currentItemLimit = Number(selectedOpt.dataset.limit) || 5;
 
-    // 取得歷史統計與名單
     const stat = currentClassData.historyStats[itemName] || { usedCount: 0, awardedIds: [] };
     const usedCount = stat.usedCount;
     currentAwardedIds = stat.awardedIds;
@@ -573,23 +638,20 @@
       quotaBox.className = "quota-box quota-full";
       quotaText.textContent = `【${itemName}】上限 ${currentItemLimit} 人 | 歷史已填報 ${usedCount} 人`;
       remainingBadge.textContent = "名額已額滿，無法再填報！";
-      recordSection.classList.add("hidden"); // 額滿隱藏填報框
+      recordSection.classList.add("hidden");
     } else {
       quotaBox.className = "quota-box";
       quotaText.textContent = `【${itemName}】上限 ${currentItemLimit} 人 | 歷史已填報 ${usedCount} 人`;
       remainingBadge.textContent = `尚餘名額：${currentRemaining} 人 (成績排名限 1~${currentItemLimit})`;
       
-      // 重設填寫表並開啟
       document.getElementById("recordTbody").innerHTML = "";
       addStudentRow();
       recordSection.classList.remove("hidden");
     }
 
-    // ⭐ 渲染下方歷史紀錄表 (即使額滿也能看！)
     renderHistoryTable(itemName);
   }
 
-  // ⭐ 渲染歷史明細表
   function renderHistoryTable(itemName) {
     const historySection = document.getElementById("historySection");
     const historyTitle = document.getElementById("historyItemTitle");
@@ -678,7 +740,6 @@
     });
   }
 
-  // ⭐ 送出成績並自動連動刷新下方明細表
   async function submitAllRecords() {
     const classId = document.getElementById("classSelect").value;
     const itemName = document.getElementById("itemSelect").value;
@@ -750,7 +811,6 @@
 
       if (json.status === "success") {
         alert(`填報成功！已寫入 ${json.count} 位學生成績至 ${classId} 班試算表。`);
-        // ⭐ 成功後重新整理該班資料，並自動停留在原本的項目，即時在下方展示剛寫入的最新名單！
         onClassSelected(itemName);
       } else {
         alert(`寫入失敗：${json.message}`);
@@ -760,6 +820,164 @@
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "確認送出並寫入試算表";
+    }
+  }
+
+  // ⭐ 管理者功能 1：學期結束重置全校申請
+  async function adminResetApplications() {
+    if (!confirm("⚠ 警告：確定要執行【學期重置】？\n\n這將清空所有教師的班級綁定紀錄，老師們下學期必須重新登記申請！")) return;
+    const confirmInput = prompt("請在下方輸入「RESET」以確認執行：");
+    if (confirmInput !== "RESET") return alert("驗證碼輸入錯誤，已取消重置操作。");
+
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "resetApplications",
+          userEmail: currentUser.email
+        })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        alert(json.message);
+        location.reload();
+      } else {
+        alert(`重置失敗：${json.message}`);
+      }
+    } catch (e) {
+      alert("連線異常，請稍後再試！");
+    }
+  }
+
+  // ⭐ 管理者功能 2：清空指定班級成績資料
+  async function adminClearClassScores() {
+    const targetClassId = document.getElementById("adminClearClassSelect").value;
+    const classText = targetClassId === "ALL" ? "【全校所有 24 班】" : `【${targetClassId} 班】`;
+
+    if (!confirm(`⚠ 危險操作警告：確定要清空 ${classText} 試算表內的所有填報成績資料？\n\n此動作將清空所有獲獎紀錄且無法復原！`)) return;
+
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "clearClassScores",
+          userEmail: currentUser.email,
+          targetClassId: targetClassId
+        })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        alert(json.message);
+        onClassSelected();
+      } else {
+        alert(`清空失敗：${json.message}`);
+      }
+    } catch (e) {
+      alert("連線異常，請稍後再試！");
+    }
+  }
+
+  // ⭐ 管理者功能 3：載入全體人員名冊並提供網頁直接設定
+  async function loadAdminUserTable() {
+    const tbody = document.getElementById("adminUserTbody");
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">名冊載入中...</td></tr>';
+
+    try {
+      // 確保班級選單資料存在
+      if (fullClassList.length === 0) {
+        const clsRes = await fetch(`${GAS_WEB_APP_URL}?action=getAllClassList`);
+        const clsJson = await clsRes.json();
+        if (clsJson.status === "success") fullClassList = clsJson.data;
+      }
+
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=getAdminUsersList&email=${encodeURIComponent(currentUser.email)}`);
+      const json = await res.json();
+      if (json.status !== "success") {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">${json.message}</td></tr>`;
+        return;
+      }
+
+      const list = json.data;
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8;">目前尚無任何帳號申請紀錄。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      list.forEach((u, i) => {
+        const tr = document.createElement("tr");
+
+        // 班級選項
+        let classOpts = "";
+        fullClassList.forEach(c => {
+          classOpts += `<option value="${c}" ${c === u.classId ? "selected" : ""}>${c} 班</option>`;
+        });
+
+        tr.innerHTML = `
+          <td><strong>${u.name}</strong></td>
+          <td style="font-family:monospace; color:#475569;">${u.email}</td>
+          <td>
+            <select class="user-row-class" style="padding:4px; font-size:12px;">${classOpts}</select>
+          </td>
+          <td>
+            <select class="user-row-status" style="padding:4px; font-size:12px; font-weight:bold;">
+              <option value="待審核" ${u.status === "待審核" ? "selected" : ""} style="color:#b45309;">待審核</option>
+              <option value="核准" ${u.status === "核准" || u.status === "已核准" ? "selected" : ""} style="color:#16a34a;">核准</option>
+              <option value="已拒絕" ${u.status === "已拒絕" ? "selected" : ""} style="color:#dc2626;">已拒絕</option>
+            </select>
+          </td>
+          <td>
+            <!-- ⭐ 權限設定選單：預設為教師，可切換為管理者 -->
+            <select class="user-row-role" style="padding:4px; font-size:12px; font-weight:bold;">
+              <option value="教師" ${u.role === "教師" ? "selected" : ""} style="color:#1e40af;">教師 (限填該班)</option>
+              <option value="管理者" ${u.role === "管理者" ? "selected" : ""} style="color:#7c3aed;">管理者 (可管全校)</option>
+            </select>
+          </td>
+          <td style="text-align:center;">
+            <button class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="saveUserRow('${u.email}', this)">儲存設定</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:red; text-align:center;">載入名冊異常！</td></tr>';
+    }
+  }
+
+  // ⭐ 管理者功能 4：儲存單筆人員設定
+  async function saveUserRow(targetEmail, btn) {
+    const tr = btn.closest("tr");
+    const newClass = tr.querySelector(".user-row-class").value;
+    const newStatus = tr.querySelector(".user-row-status").value;
+    const newRole = tr.querySelector(".user-row-role").value;
+
+    btn.disabled = true;
+    btn.textContent = "儲存中...";
+
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminUpdateUser",
+          userEmail: currentUser.email,
+          targetEmail: targetEmail,
+          newStatus: newStatus,
+          newRole: newRole,
+          newClass: newClass
+        })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        alert(json.message);
+        loadAdminUserTable(); // 重新整理名冊
+      } else {
+        alert(`設定失敗：${json.message}`);
+      }
+    } catch (e) {
+      alert("儲存設定時發生網路異常！");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "儲存設定";
     }
   }
 </script>
